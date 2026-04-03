@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的排名列表 - 升級版</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <style>
+        .tier-row { display: flex; border-bottom: 2px solid #000; min-height: 90px; }
+        .tier-label { width: 80px; min-width: 80px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #000; text-align: center; font-size: 1.2rem; }
+        .tier-content { flex-grow: 1; display: flex; flex-wrap: wrap; padding: 5px; background: #222; min-height: 90px; }
+        .draggable-item { width: 70px; height: 70px; margin: 4px; cursor: grab; object-fit: cover; border-radius: 4px; border: 2px solid #444; }
+        #pool { min-height: 120px; background: #333; border: 2px dashed #666; border-radius: 8px; }
+        /* 各等級顏色 */
+        .bg-god { background: #bf7fff; }   /* 神 - 紫色 */
+        .bg-hang { background: #ff7f7f; }  /* 夯 - 紅色 */
+        .bg-top { background: #ffbf7f; }   /* 顶级 - 橙色 */
+        .bg-human { background: #ffff7f; } /* 人上人 - 黃色 */
+        .bg-npc { background: #7fff7f; }   /* NPC - 綠色 */
+        .bg-last { background: #7f7fff; }  /* 拉完了 - 藍色 */
+    </style>
+</head>
+<body class="bg-gray-900 text-white p-4">
+    <div class="max-w-2xl mx-auto">
+        <h1 class="text-2xl font-bold text-center mb-4">🏆 拖動排行榜 (新增神級)</h1>
+        
+        <div class="border-2 border-black rounded-lg overflow-hidden">
+            <div class="tier-row"><div class="tier-label bg-god">神</div><div class="tier-content sortable-list"></div></div>
+            
+            <div class="tier-row"><div class="tier-label bg-hang">夯</div><div class="tier-content sortable-list"></div></div>
+            <div class="tier-row"><div class="tier-label bg-top">顶级</div><div class="tier-content sortable-list"></div></div>
+            <div class="tier-row"><div class="tier-label bg-human">人上人</div><div class="tier-content sortable-list"></div></div>
+            <div class="tier-row"><div class="tier-label bg-npc">NPC</div><div class="tier-content sortable-list"></div></div>
+            <div class="tier-row"><div class="tier-label bg-last">拉完了</div><div class="tier-content sortable-list"></div></div>
+        </div>
+
+        <div class="mt-6 space-y-3">
+            <input type="file" id="upload" class="hidden" multiple accept="image/*" onchange="handleUpload(this)">
+            <button onclick="document.getElementById('upload').click()" class="w-full bg-blue-600 py-3 rounded-lg font-bold">＋ 選擇照片</button>
+            <p class="text-center text-xs text-gray-400">點擊圖片即可「銷毀」圖片</p>
+        </div>
+
+        <div id="pool" class="sortable-list mt-4 p-2 flex flex-wrap"></div>
+    </div>
+
+    <script>
+        document.querySelectorAll('.sortable-list').forEach(el => {
+            new Sortable(el, { group: 'shared', animation: 150 });
+        });
+
+        function handleUpload(input) {
+            const pool = document.getElementById('pool');
+            Array.from(input.files).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const img = document.createElement('img');
+                    img.src = e.target.result;
+                    img.className = 'draggable-item';
+                    img.onclick = function() {
+                        if(confirm('要銷毀這張圖片嗎？')) this.remove();
+                    };
+                    pool.appendChild(img);
+                };
+                reader.readAsDataURL(file);
+            });
+            input.value = '';
+        }
+    </script>
+</body>
+</html>
